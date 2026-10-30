@@ -340,8 +340,8 @@ function CalendarCard({
                   hasHoliday
                     ? "bg-brand/10 border-brand/25 hover:bg-brand/15"
                     : "bg-muted border-border hover:bg-accent/60",
-                  isTd && "ring-2 ring-brand ring-offset-1 ring-offset-card",
-                  isSelected && "ring-2 ring-brand/70",
+                  isTd && "ring-2 ring-foreground ring-offset-1 ring-offset-card",
+                  isSelected && "ring-2 ring-foreground/50",
                   isSelected && hasHoliday && "border-brand/50",
                   isSelected && !hasHoliday && "border-foreground/25",
                 )}
@@ -413,7 +413,7 @@ function SidePanel({
 
         <CardContent className="px-0 pt-0 pb-0">
           <div className="px-4 pb-3">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted border border-border">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted border border-border focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
               <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <input
                 value={query}
@@ -479,7 +479,7 @@ function SelectedDayCard({ date, events }: { date: string; events: HolidayRow[] 
         <div>
           <p className={cn(
             "text-[10px] font-semibold tracking-widest uppercase",
-            has ? "text-brand" : "text-muted-foreground",
+            has ? "text-brand-text" : "text-muted-foreground",
           )}>
             {has ? "Selected · Holiday" : "Selected · Working day"}
           </p>
@@ -682,7 +682,7 @@ function HolidayFormModal({
   };
 
   const inputCls =
-    "w-full px-4 py-2.5 rounded-xl bg-muted border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/40 transition placeholder:text-muted-foreground";
+    "w-full px-4 py-2.5 rounded-xl bg-muted border border-border text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 transition placeholder:text-muted-foreground";
 
   const fmtDate = (d: Date) =>
     d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
@@ -699,7 +699,7 @@ function HolidayFormModal({
         <form onSubmit={handleSubmit}>
           <div className="flex items-start justify-between px-6 py-5 border-b border-border">
             <div>
-              <p className="text-[10px] font-semibold text-brand tracking-widest uppercase">New entry</p>
+              <p className="text-[10px] font-semibold text-brand-text tracking-widest uppercase">New entry</p>
               <h3 className="text-xl font-bold tracking-tight mt-1 text-foreground">Add a holiday</h3>
             </div>
             <Button

@@ -234,7 +234,7 @@ export function TaskMasterClient({
                           onChange={(e) => setEditingName(e.target.value)}
                           onKeyDown={(e) => { if (e.key === "Enter") handleSaveRename(); if (e.key === "Escape") setEditingTaskId(null); }}
                           onClick={(e) => e.stopPropagation()}
-                          className="w-full bg-background border border-brand/40 rounded-lg px-2 py-1 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand/30"
+                          className="w-full bg-background border border-brand/40 rounded-lg px-2 py-1 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
                         />
                       ) : (
                         <>
@@ -483,7 +483,7 @@ function CategoryPanel({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search categories…"
-              className="pl-8 rounded-full bg-muted border-border text-sm h-8 focus-visible:ring-brand/30"
+              className="pl-8 rounded-full bg-muted border-border text-sm h-8"
             />
           </div>
           <EmployeeFilter employees={employees} value={fEmpId} onChange={setFEmpId} />
@@ -626,7 +626,7 @@ function EmployeeFilter({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, code or branch…"
-            className="pl-8 rounded-xl bg-muted border-border text-sm h-9 focus-visible:ring-brand/30"
+            className="pl-8 rounded-xl bg-muted border-border text-sm h-9"
           />
         </div>
 
@@ -733,7 +733,7 @@ function RestrictionModal({
         <div className="px-6 py-5 space-y-4 max-h-[65vh] overflow-y-auto">
           <label className="block">
             <span className="text-[11px] font-semibold text-muted-foreground tracking-widest uppercase block mb-1.5">{fieldLabel}</span>
-            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Passbook" className="rounded-xl bg-muted border-border focus-visible:ring-brand/30" />
+            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Passbook" className="rounded-xl bg-muted border-border" />
           </label>
 
           <div className={cn(assigned.length > 0 && "opacity-50")}>
@@ -839,7 +839,7 @@ function EmployeePicker({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search name, code or branch…"
-          className="pl-8 rounded-xl bg-muted border-border text-sm h-9 focus-visible:ring-brand/30"
+          className="pl-8 rounded-xl bg-muted border-border text-sm h-9"
         />
       </div>
 
@@ -917,7 +917,7 @@ function AddTaskModal({ onClose, onAdded }: { onClose: () => void; onAdded: () =
         <div className="px-6 py-5">
           <label className="block">
             <span className="text-[11px] font-semibold text-muted-foreground tracking-widest uppercase block mb-1.5">Task name</span>
-            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mobilisation" className="rounded-xl bg-muted border-border focus-visible:ring-brand/30" />
+            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Mobilisation" className="rounded-xl bg-muted border-border" />
           </label>
           {error && <p className="text-xs text-destructive mt-2">{error}</p>}
         </div>

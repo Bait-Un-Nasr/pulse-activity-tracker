@@ -547,7 +547,7 @@ export function TaskInputClient({
           aria-busy="true"
         >
           <div className="flex items-center gap-3 rounded-2xl bg-card border border-border px-5 py-4 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.4)]">
-            <Loader2 className="h-5 w-5 animate-spin text-brand" />
+            <Loader2 className="h-5 w-5 animate-spin text-brand-text" />
             <div className="min-w-0">
               <div className="text-sm font-semibold text-foreground">Saving your changes…</div>
               <div className="text-[11.5px] text-muted-foreground">Please don&apos;t close this page.</div>
@@ -964,7 +964,7 @@ function LeaveDatePicker({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="w-full flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-left transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/30"
+          className="w-full flex items-center gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm text-left transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <CalendarDays className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <span className={cn("flex-1 truncate", value ? "text-foreground font-medium" : "text-muted-foreground")}>
@@ -1507,7 +1507,7 @@ function DurationChip({
         <button
           type="button"
           aria-label={`Edit time for ${label}, currently ${fmtHrs(toHours(minutes))}`}
-          className="h-9 min-w-[68px] px-2.5 shrink-0 rounded-lg bg-background border border-border text-sm font-bold tabular-nums text-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+          className="h-9 min-w-[68px] px-2.5 shrink-0 rounded-lg bg-background border border-border text-sm font-bold tabular-nums text-foreground transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           {fmtHrs(toHours(minutes))}
         </button>
@@ -1585,7 +1585,7 @@ function DurationControl({
             aria-label={`Decrease ${label}`}
             onClick={() => step(-delta)}
             disabled={!canDown}
-            className="h-11 w-11 shrink-0 rounded-xl bg-background border border-border grid place-items-center text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/30 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            className="h-11 w-11 shrink-0 rounded-xl bg-background border border-border grid place-items-center text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/30 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -1604,14 +1604,14 @@ function DurationControl({
             }}
             onBlur={commit}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } }}
-            className="h-11 w-full min-w-0 rounded-xl bg-background border border-border text-center text-base font-bold tabular-nums text-foreground outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand/40"
+            className="h-11 w-full min-w-0 rounded-xl bg-background border border-border text-center text-base font-bold tabular-nums text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
           />
           <button
             type="button"
             aria-label={`Increase ${label}`}
             onClick={() => step(delta)}
             disabled={!canUp}
-            className="h-11 w-11 shrink-0 rounded-xl bg-background border border-border grid place-items-center text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/30 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            className="h-11 w-11 shrink-0 rounded-xl bg-background border border-border grid place-items-center text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/30 disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -1696,7 +1696,7 @@ function TaskPicker({
             if (e.key === "Enter" && filtered[0]) { e.preventDefault(); onPick(filtered[0].id); }
             if (e.key === "Escape") onCancel();
           }}
-          className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-brand/30"
+          className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         />
       </div>
       <ul className="max-h-48 overflow-y-auto [scrollbar-width:thin]">
@@ -1760,7 +1760,7 @@ function CategoryPicker({
             if (e.key === "Enter" && filtered[0]) { e.preventDefault(); onPick(filtered[0].id); }
             if (e.key === "Escape") onBack();
           }}
-          className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-brand/30"
+          className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         />
       </div>
       <ul className="max-h-48 overflow-y-auto [scrollbar-width:thin]">
@@ -1839,7 +1839,7 @@ function AnswerPicker({
             }
             if (e.key === "Escape") onBack();
           }}
-          className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-brand/30"
+          className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         />
       </div>
 

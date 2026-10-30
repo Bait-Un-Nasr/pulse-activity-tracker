@@ -83,7 +83,7 @@ export function LoginForm({ className }: { className?: string }) {
             Employee Code
           </label>
           <div className="relative">
-            <Hash className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Hash aria-hidden className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               id="employeeCode"
               type="text"
@@ -92,8 +92,10 @@ export function LoginForm({ className }: { className?: string }) {
               autoComplete="username"
               placeholder="e.g. EMP001"
               disabled={isLoading}
+              aria-invalid={!!errors.employeeCode}
+              aria-describedby={errors.employeeCode ? "employeeCode-error" : undefined}
               className={cn(
-                "h-12 w-full rounded-xl border-0 bg-muted pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-brand focus:ring-offset-0 disabled:opacity-50",
+                "h-12 w-full rounded-xl border-0 bg-muted pl-10 pr-4 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
                 errors.employeeCode && "ring-2 ring-destructive",
               )}
               {...register("employeeCode", {
@@ -102,7 +104,7 @@ export function LoginForm({ className }: { className?: string }) {
             />
           </div>
           {errors.employeeCode && (
-            <p className="text-xs text-destructive">{errors.employeeCode.message}</p>
+            <p id="employeeCode-error" className="text-xs text-destructive">{errors.employeeCode.message}</p>
           )}
         </div>
 
@@ -115,14 +117,16 @@ export function LoginForm({ className }: { className?: string }) {
             Password
           </label>
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Lock aria-hidden className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <input
               id="password"
               type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               disabled={isLoading}
+              aria-invalid={!!errors.password}
+              aria-describedby={errors.password ? "password-error" : undefined}
               className={cn(
-                "h-12 w-full rounded-xl border-0 bg-muted pl-10 pr-14 text-sm text-foreground outline-none focus:ring-2 focus:ring-brand focus:ring-offset-0 disabled:opacity-50",
+                "h-12 w-full rounded-xl border-0 bg-muted pl-10 pr-14 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
                 errors.password && "ring-2 ring-destructive",
               )}
               {...register("password", {
@@ -132,14 +136,14 @@ export function LoginForm({ className }: { className?: string }) {
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              aria-pressed={showPassword}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1.5 text-xs font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
           </div>
           {errors.password && (
-            <p className="text-xs text-destructive">{errors.password.message}</p>
+            <p id="password-error" className="text-xs text-destructive">{errors.password.message}</p>
           )}
         </div>
 
@@ -149,14 +153,14 @@ export function LoginForm({ className }: { className?: string }) {
           role="checkbox"
           aria-checked={rememberMe}
           onClick={() => setRememberMe((v) => !v)}
-          className="flex w-fit items-center gap-2.5"
+          className="group flex w-fit items-center gap-2.5 rounded-md outline-none"
         >
           <div
             className={cn(
-              "flex size-4 shrink-0 items-center justify-center rounded-[5px] border-2 transition-all",
+              "flex size-4 shrink-0 items-center justify-center rounded-[5px] border-2 transition-all group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-card",
               rememberMe
-                ? "border-brand bg-brand"
-                : "border-border bg-background",
+                ? "border-foreground/60 bg-brand"
+                : "border-foreground/40 bg-background",
             )}
           >
             {rememberMe && <Check className="size-3 text-foreground" strokeWidth={3} />}
@@ -171,13 +175,13 @@ export function LoginForm({ className }: { className?: string }) {
       <button
         type="submit"
         disabled={isLoading}
-        className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background transition-opacity hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+        className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground text-sm font-semibold text-background dark:bg-primary dark:text-primary-foreground outline-none transition-opacity hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-[0.98] disabled:opacity-50"
       >
         {isRedirecting ? "Preparing dashboard…" : isLoading ? "Signing in…" : "Sign in to dashboard"}
         {isLoading ? (
-          <Loader2 className="size-4 animate-spin" />
+          <Loader2 aria-hidden className="size-4 animate-spin" />
         ) : (
-          <ArrowRight className="size-4" />
+          <ArrowRight aria-hidden className="size-4" />
         )}
       </button>
 

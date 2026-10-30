@@ -68,7 +68,7 @@ function DatePickerInput({
           type="button"
           className={cn(
             "w-full flex items-center gap-2 px-3.5 py-3 rounded-xl bg-muted border border-border text-sm transition-colors",
-            "hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+            "hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2",
           )}
         >
           <CalendarDays className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
@@ -284,7 +284,7 @@ export function TransferBranchButton({
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground mb-1.5">Transfer to branch</label>
                   <Select value={branchId} onValueChange={setBranchId}>
-                    <SelectTrigger className="w-full rounded-xl bg-muted border-border focus-visible:ring-brand/30">
+                    <SelectTrigger className="w-full rounded-xl bg-muted border-border">
                       <SelectValue placeholder="Select branch…" />
                     </SelectTrigger>
                     <SelectContent>
@@ -407,7 +407,7 @@ export function UpdateDesignationButton({
                 <div>
                   <label className="block text-xs font-semibold text-muted-foreground mb-1.5">New designation</label>
                   <Select value={designationId} onValueChange={setDesignationId}>
-                    <SelectTrigger className="w-full rounded-xl bg-muted border-border focus-visible:ring-brand/30">
+                    <SelectTrigger className="w-full rounded-xl bg-muted border-border">
                       <SelectValue placeholder="Select designation…" />
                     </SelectTrigger>
                     <SelectContent>

@@ -1,4 +1,4 @@
-import { Oswald, Open_Sans } from "next/font/google"
+import { Instrument_Sans, Inter, JetBrains_Mono } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/src/components/theme-provider";
@@ -7,8 +7,9 @@ import { QueryProvider } from "@/src/components/query-provider";
 import { Toaster } from "@/src/components/ui/sonner";
 import { cn } from "@/src/lib/utils";
 
-const oswald = Oswald({ subsets: ['latin'], variable: '--font-heading' });
-const openSans = Open_Sans({ subsets: ['latin'], variable: '--font-sans' });
+const instrument = Instrument_Sans({ subsets: ['latin'], variable: '--font-heading' });
+const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export default function RootLayout({
   children,
@@ -19,7 +20,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", openSans.variable, oswald.variable)}>
+      className={cn("antialiased", inter.variable, instrument.variable, jetbrains.variable)}>
       <body>
         <ThemeProvider>
           <TooltipProvider>

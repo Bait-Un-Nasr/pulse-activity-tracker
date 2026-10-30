@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/src/lib/utils";
 
-// Solid brand chip — high contrast in BOTH themes because --brand & --foreground flip
-// together (light: dark icon on lime ≈ 13:1 · dark: light icon on deep-olive ≈ 9:1).
+// Solid lime chip — ink icon on lime in BOTH themes (.dark .bg-brand pins the foreground to ink).
 // Pass `className` to swap to a semantic chip (e.g. destructive / amber alerts).
 export function IconChip({
   children,

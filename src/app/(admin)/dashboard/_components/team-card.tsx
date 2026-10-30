@@ -193,7 +193,7 @@ export function TeamCard({
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 w-full sm:w-64">
+        <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-1.5 w-full sm:w-64 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
           <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <input
             value={query}

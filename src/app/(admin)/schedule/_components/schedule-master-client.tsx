@@ -172,7 +172,7 @@ export function ScheduleMasterClient({ initialSchedules }: { initialSchedules: S
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search schedules…"
-                className="pl-8 rounded-xl bg-muted border-border text-sm h-8 focus-visible:ring-brand/30 focus-visible:border-brand/40"
+                className="pl-8 rounded-xl bg-muted border-border text-sm h-8"
               />
               {query && (
                 <Button variant="ghost" size="icon-xs" onClick={() => setQuery("")} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">

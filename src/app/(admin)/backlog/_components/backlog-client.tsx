@@ -206,8 +206,8 @@ function CalendarCard({
                   count > 0
                     ? "bg-destructive/10 border-destructive/25 hover:bg-destructive/15"
                     : "bg-muted border-border hover:bg-accent/60",
-                  key === data.today && "ring-2 ring-brand ring-offset-1 ring-offset-card",
-                  isSelected && "ring-2 ring-brand/70 border-foreground/25",
+                  key === data.today && "ring-2 ring-foreground ring-offset-1 ring-offset-card",
+                  isSelected && "ring-2 ring-foreground/50 border-foreground/25",
                 )}
               >
                 <span className={cn(
@@ -291,7 +291,7 @@ function SidePanel({
 
         <CardContent className="px-0 pt-0 pb-0">
           <div className="px-4 pb-3">
-            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted border border-border">
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-muted border border-border focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
               <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <input
                 value={query}

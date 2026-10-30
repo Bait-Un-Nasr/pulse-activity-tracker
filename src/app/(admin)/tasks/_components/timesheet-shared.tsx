@@ -323,7 +323,7 @@ export function CalendarCard({
                 )}
                 {/* Today ring */}
                 {isToday && !isSelected && (
-                  <span className="absolute inset-0 ring-2 ring-inset ring-brand rounded-[10px] pointer-events-none" />
+                  <span className="absolute inset-0 ring-2 ring-inset ring-foreground rounded-[10px] pointer-events-none" />
                 )}
 
                 <div className="flex justify-between items-start relative">

@@ -71,7 +71,7 @@ export function DatePickerInput({
       <PopoverTrigger asChild>
         <button className={cn(
           "w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-muted border border-border text-sm transition-colors",
-          "hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+          "hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2",
         )}>
           <CalendarDays className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
           <span className={cn("flex-1 text-left", value ? "text-foreground font-medium" : "text-muted-foreground")}>
@@ -242,7 +242,7 @@ export function AddScheduleModal({
       <form onSubmit={handleSubmit}>
         <div className="flex items-start justify-between px-6 py-5 border-b border-border">
           <div>
-            <p className="text-[10px] font-semibold text-brand tracking-widest uppercase">New schedule</p>
+            <p className="text-[10px] font-semibold text-brand-text tracking-widest uppercase">New schedule</p>
             <h3 className="text-xl font-bold tracking-tight mt-1 text-foreground">Create a schedule</h3>
           </div>
           <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} className="rounded-full text-muted-foreground hover:text-foreground">
@@ -258,7 +258,7 @@ export function AddScheduleModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Summer Hours"
-              className="rounded-xl bg-muted border-border focus-visible:ring-brand/30 focus-visible:border-brand/40"
+              className="rounded-xl bg-muted border-border"
             />
           </label>
 
@@ -373,7 +373,7 @@ export function EditScheduleModal({
       <form onSubmit={handleSubmit}>
         <div className="flex items-start justify-between px-6 py-5 border-b border-border">
           <div>
-            <p className="text-[10px] font-semibold text-brand tracking-widest uppercase">
+            <p className="text-[10px] font-semibold text-brand-text tracking-widest uppercase">
               {isActive ? "Active schedule" : "Upcoming schedule"}
             </p>
             <h3 className="text-xl font-bold tracking-tight mt-1 text-foreground">Edit schedule</h3>
@@ -390,7 +390,7 @@ export function EditScheduleModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Summer Hours"
-              className="rounded-xl bg-muted border-border focus-visible:ring-brand/30 focus-visible:border-brand/40"
+              className="rounded-xl bg-muted border-border"
             />
           </label>
 

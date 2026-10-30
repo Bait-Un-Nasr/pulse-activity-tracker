@@ -100,20 +100,20 @@ export function AdminHeader({ user }: { user: SessionUser | null }) {
   }
 
   return (
-    <nav className="flex items-center justify-between gap-3 sm:grid sm:grid-cols-[1fr_auto_1fr]" aria-label="Main navigation">
+    <nav className="flex items-center justify-between gap-3 rounded-full bg-ink p-2 pl-3 text-ink-foreground shadow-[0_18px_40px_-22px_rgba(11,15,18,0.65)] dark:ring-1 dark:ring-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.07)] sm:grid sm:grid-cols-[1fr_auto_1fr]" aria-label="Main navigation">
       {/* Logo */}
       <div className="flex items-center gap-2 shrink-0">
-        <div className="flex size-9 items-center justify-center rounded-full bg-brand">
-          <ActivitySquare className="size-5 text-gray-900 dark:text-white" />
+        <div className="flex size-9 items-center justify-center rounded-full bg-brand shadow-[0_0_18px_-2px_color-mix(in_oklab,var(--brand)_70%,transparent)]">
+          <ActivitySquare aria-hidden className="size-5 text-foreground" />
         </div>
-        <span className="text-xl font-bold tracking-tight text-card-foreground">
+        <span className="text-xl font-bold tracking-tight text-ink-foreground">
           Pulse
         </span>
       </div>
 
       {/* Desktop nav tabs */}
       <div className="hidden sm:flex justify-center">
-        <div className="flex items-center gap-1 rounded-full bg-muted border border-border p-1">
+        <div className="flex items-center gap-1 rounded-full bg-white/[0.06] border border-white/10 p-1">
           {visibleNavLinks.map(({ label, href }) => {
             const isActive = pathname === href || pathname.startsWith(href + "/");
             return (
@@ -124,8 +124,8 @@ export function AdminHeader({ user }: { user: SessionUser | null }) {
                 className={cn(
                   "px-3 lg:px-4 py-2 text-xs lg:text-sm rounded-full whitespace-nowrap transition-colors",
                   isActive
-                    ? "bg-foreground text-brand font-medium"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "bg-white/15 text-ink-foreground font-medium"
+                    : "text-ink-foreground/65 hover:text-ink-foreground",
                 )}
               >
                 {label}
@@ -162,10 +162,10 @@ export function AdminHeader({ user }: { user: SessionUser | null }) {
             aria-label="User menu"
             aria-expanded={dropdownOpen}
             aria-haspopup="menu"
-            className="rounded-full ring-2 ring-border shadow hover:opacity-90 transition-opacity"
+            className="rounded-full outline-none ring-2 ring-white/15 hover:opacity-90 focus-visible:ring-brand transition-opacity"
           >
             <Avatar className="h-9 w-9">
-              <AvatarFallback className="bg-foreground text-background text-xs font-semibold">
+              <AvatarFallback className="bg-brand text-foreground text-xs font-bold">
                 {initials}
               </AvatarFallback>
             </Avatar>
@@ -180,7 +180,7 @@ export function AdminHeader({ user }: { user: SessionUser | null }) {
               />
               <div
                 role="menu"
-                className="absolute right-0 top-11 z-50 w-56 rounded-2xl border border-border bg-background shadow-lg overflow-hidden"
+                className="absolute right-0 top-11 z-50 w-56 rounded-3xl border border-border bg-popover shadow-[0_24px_48px_-24px_rgba(11,15,18,0.35)] overflow-hidden"
               >
                 <div className="px-4 py-3 border-b border-border">
                   <p className="text-sm font-semibold text-foreground truncate">
@@ -280,7 +280,7 @@ export function AdminHeader({ user }: { user: SessionUser | null }) {
             <SheetTitle asChild>
               <div className="flex items-center gap-2">
                 <div className="flex size-9 items-center justify-center rounded-full bg-brand">
-                  <ActivitySquare className="size-5 text-gray-900 dark:text-white" />
+                  <ActivitySquare className="size-5 text-foreground" />
                 </div>
                 <span className="text-xl font-bold tracking-tight text-foreground">
                   Pulse
@@ -326,7 +326,7 @@ function IconButton({
   return (
     <button
       className={cn(
-        "h-9 w-9 grid place-items-center rounded-full bg-muted border border-border text-muted-foreground hover:text-foreground hover:bg-accent transition-colors",
+        "h-9 w-9 grid place-items-center rounded-full bg-white/10 border border-white/10 text-ink-foreground/70 outline-none hover:text-ink-foreground hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-brand transition-colors",
         className,
       )}
       {...props}

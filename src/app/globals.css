@@ -4,80 +4,106 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Light theme — "Voltline": platinum canvas, white layers, ink, one electric lime accent. */
 :root {
-    --brand: #C9F036;
-    --background: oklch(0.955 0.009 106.5);
-    --foreground: oklch(0.153 0.006 107.1);
-    --card: oklch(0.982 0.005 106.5);
-    --card-foreground: oklch(0.153 0.006 107.1);
-    --popover: oklch(0.982 0.005 106.5);
-    --popover-foreground: oklch(0.153 0.006 107.1);
-    --primary: oklch(0.5 0.105 150);
-    --primary-foreground: oklch(0.982 0.018 155.826);
-    --secondary: oklch(0.935 0.008 106.5);
-    --secondary-foreground: oklch(0.21 0.006 285.885);
-    --muted: oklch(0.935 0.01 106.5);
-    --muted-foreground: oklch(0.52 0.03 107.3);
-    --accent: oklch(0.935 0.01 106.5);
-    --accent-foreground: oklch(0.228 0.013 107.4);
+    --brand: #D8FF3F;
+    --brand-text: #587300;
+    --background: #E9EDF1;
+    --foreground: #0B0F12;
+    --card: #FFFFFF;
+    --card-foreground: #0B0F12;
+    --popover: #FFFFFF;
+    --popover-foreground: #0B0F12;
+    --primary: #D8FF3F;
+    --primary-foreground: #0B0F12;
+    --secondary: #F1F4F7;
+    --secondary-foreground: #0B0F12;
+    --muted: #F1F4F7;
+    --muted-foreground: #5D6877;
+    --accent: #E6EBF0;
+    --accent-foreground: #0B0F12;
     --destructive: oklch(0.55 0.19 27);
-    --border: oklch(0.89 0.01 106.5);
-    --input: oklch(0.89 0.01 106.5);
-    --ring: oklch(0.737 0.021 106.9);
-    --chart-1: oklch(0.88 0.011 106.6);
-    --chart-2: oklch(0.58 0.031 107.3);
-    --chart-3: oklch(0.466 0.025 107.3);
-    --chart-4: oklch(0.394 0.023 107.4);
-    --chart-5: oklch(0.286 0.016 107.4);
+    --border: #E1E6EB;
+    --input: #DDE3E9;
+    --ring: #0B0F12;
+    --chart-1: #D8FF3F;
+    --chart-2: #A6C81F;
+    --chart-3: #6B7685;
+    --chart-4: #3A4350;
+    --chart-5: #0B0F12;
     --radius: 0.625rem;
-    --sidebar: oklch(0.94 0.01 106.5);
-    --sidebar-foreground: oklch(0.153 0.006 107.1);
-    --sidebar-primary: oklch(0.58 0.115 150);
-    --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-    --sidebar-accent: oklch(0.91 0.012 106.5);
-    --sidebar-accent-foreground: oklch(0.228 0.013 107.4);
-    --sidebar-border: oklch(0.89 0.01 106.5);
-    --sidebar-ring: oklch(0.737 0.021 106.9);
+    --ink: #0B0F12;
+    --ink-foreground: #FFFFFF;
+    --shadow-card: 0 1px 2px rgb(11 15 18 / 0.04), 0 18px 36px -24px rgb(11 15 18 / 0.18);
+    --canvas:
+        radial-gradient(60% 40% at 6% 0%, color-mix(in oklab, var(--brand) 26%, transparent), transparent 70%),
+        linear-gradient(180deg, #EFF2F5, #E6EAEE);
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #0B0F12;
+    --sidebar-primary: #D8FF3F;
+    --sidebar-primary-foreground: #0B0F12;
+    --sidebar-accent: #F1F4F7;
+    --sidebar-accent-foreground: #0B0F12;
+    --sidebar-border: #E1E6EB;
+    --sidebar-ring: #0B0F12;
 }
 
+/* Dark theme — "Voltline after hours": ink canvas, raised graphite layers, the same lime accent. */
 .dark {
-    --brand: #233b09;
-    --background: oklch(0.153 0.006 107.1);
-    --foreground: oklch(0.988 0.003 106.5);
-    --card: oklch(0.228 0.013 107.4);
-    --card-foreground: oklch(0.988 0.003 106.5);
-    --popover: oklch(0.228 0.013 107.4);
-    --popover-foreground: oklch(0.988 0.003 106.5);
-    --primary: oklch(0.448 0.119 151.328);
-    --primary-foreground: oklch(0.982 0.018 155.826);
-    --secondary: oklch(0.274 0.006 286.033);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.286 0.016 107.4);
-    --muted-foreground: oklch(0.737 0.021 106.9);
-    --accent: oklch(0.286 0.016 107.4);
-    --accent-foreground: oklch(0.988 0.003 106.5);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.58 0.031 107.3);
-    --chart-1: oklch(0.88 0.011 106.6);
-    --chart-2: oklch(0.58 0.031 107.3);
-    --chart-3: oklch(0.466 0.025 107.3);
-    --chart-4: oklch(0.394 0.023 107.4);
-    --chart-5: oklch(0.286 0.016 107.4);
-    --sidebar: oklch(0.228 0.013 107.4);
-    --sidebar-foreground: oklch(0.988 0.003 106.5);
-    --sidebar-primary: oklch(0.723 0.219 149.579);
-    --sidebar-primary-foreground: oklch(0.982 0.018 155.826);
-    --sidebar-accent: oklch(0.286 0.016 107.4);
-    --sidebar-accent-foreground: oklch(0.988 0.003 106.5);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.58 0.031 107.3);
+    --brand: #D8FF3F;
+    --brand-text: #D8FF3F;
+    --background: #06080A;
+    --foreground: #EEF2F5;
+    --card: #151B21;
+    --card-foreground: #EEF2F5;
+    --popover: #1F262E;
+    --popover-foreground: #EEF2F5;
+    --primary: #D8FF3F;
+    --primary-foreground: #0B0F12;
+    --secondary: #232B34;
+    --secondary-foreground: #EEF2F5;
+    --muted: #202831;
+    --muted-foreground: #9AA5B3;
+    --accent: #2B3540;
+    --accent-foreground: #EEF2F5;
+    --destructive: oklch(0.7 0.19 24);
+    --border: rgb(255 255 255 / 13%);
+    --input: rgb(255 255 255 / 18%);
+    --ring: #D8FF3F;
+    --chart-1: #D8FF3F;
+    --chart-2: #A6C81F;
+    --chart-3: #9AA5B3;
+    --chart-4: #566170;
+    --chart-5: #EEF2F5;
+    --ink: #1C242C;
+    --ink-foreground: #FFFFFF;
+    --canvas:
+        radial-gradient(38% 22% at 5% 0%, color-mix(in oklab, var(--brand) 7%, transparent), transparent 70%),
+        linear-gradient(180deg, #080B0D, #050709);
+    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 7%), 0 18px 36px -20px rgb(0 0 0 / 0.7);
+    --sidebar: #1F262E;
+    --sidebar-foreground: #EEF2F5;
+    --sidebar-primary: #D8FF3F;
+    --sidebar-primary-foreground: #0B0F12;
+    --sidebar-accent: #2B3540;
+    --sidebar-accent-foreground: #EEF2F5;
+    --sidebar-border: rgb(255 255 255 / 13%);
+    --sidebar-ring: #D8FF3F;
+}
+
+/* Lime is a light surface in both themes, so anything painted with it reads in ink. */
+.dark .bg-brand {
+    --foreground: #0B0F12;
+    --muted-foreground: #3A4350;
+    color: #0B0F12;
 }
 
 @theme inline {
     --font-sans: var(--font-sans);
     --font-heading: var(--font-heading);
+    --font-mono: var(--font-mono);
+    --color-ink: var(--ink);
+    --color-ink-foreground: var(--ink-foreground);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -109,7 +135,7 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-brand: var(--brand);
-    --color-login-page-bg: var(--login-page-bg);
+    --color-brand-text: var(--brand-text);
     --color-background: var(--background);
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
@@ -118,6 +144,10 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@utility bg-canvas {
+  background: var(--canvas);
 }
 
 @layer base {
@@ -135,5 +165,6 @@
     }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    letter-spacing: -0.03em;
     }
 }
