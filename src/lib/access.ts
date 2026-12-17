@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 
 import { db } from "@/src/db/client";
 import {
@@ -47,6 +47,10 @@ export async function canGrantDesignation(actor: SessionUser, designationId: num
   return !!d && d.name !== "SuperAdmin";
 }
 
+// SuperAdmin accounts are invisible to everyone but SuperAdmin. Needs a join to
+// designationMaster on the user's current designation link.
+export const notSuperAdmin = or(isNull(designationMaster.name), ne(designationMaster.name, "SuperAdmin"));
+
 // Designation hierarchy: which designations each role may view/manage.
 // Empty array = Admin/SuperAdmin (sees everyone, across all branches).
 export const VISIBLE_DESIGNATIONS: Record<string, string[]> = {
@@ -67,6 +71,8 @@ type Scoped = { designation: string | null; branch: string | null };
 export function canViewUserActivity(viewer: Scoped, target: Scoped): boolean {
   const role = viewer.designation;
   if (!role || role === "General") return false;
+  if (role === "SuperAdmin") return true;
+  if (target.designation === "SuperAdmin") return false;
   if (isAdminRole(role)) return true;
 
   const visible = VISIBLE_DESIGNATIONS[role] ?? [];
@@ -104,8 +110,10 @@ export function fetchVisibleUsers(viewer: Pick<SessionUser, "designation" | "bra
     )
     .leftJoin(branchMaster, eq(userBranchLink.branchId, branchMaster.id))
     .where(
-      isAdminRole(viewer.designation)
+      viewer.designation === "SuperAdmin"
         ? undefined
+        : isAdminRole(viewer.designation)
+        ? notSuperAdmin
         : and(
             inArray(designationMaster.name, visible),
             eq(branchMaster.name, viewer.branch ?? ""),

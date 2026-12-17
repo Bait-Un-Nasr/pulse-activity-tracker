@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
-import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { hashPassword } from "better-auth/crypto";
 
 import { db } from "@/src/db/client";
@@ -18,7 +18,7 @@ import {
   branchMaster,
 } from "@/src/db/schema";
 import { getSessionUser } from "@/src/lib/session";
-import { canGrantDesignation, getAdminUser, isAdminRole, VISIBLE_DESIGNATIONS } from "@/src/lib/access";
+import { canGrantDesignation, getAdminUser, isAdminRole, notSuperAdmin, VISIBLE_DESIGNATIONS } from "@/src/lib/access";
 
 export type UserRow = {
   id: string;
@@ -58,7 +58,7 @@ export async function fetchUsersPageData(): Promise<UsersPageData> {
   const whereClause = isAdmin
     ? isSuperAdmin
       ? undefined
-      : or(isNull(designationMaster.name), ne(designationMaster.name, "SuperAdmin"))
+      : notSuperAdmin
     : and(
         inArray(designationMaster.name, visibleDesignations),
         eq(branchMaster.name, sessionUser.branch ?? ""),
