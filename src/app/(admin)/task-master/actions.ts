@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { getAdminUser } from "@/src/lib/access";
+import { getAdminUser, notSuperAdmin } from "@/src/lib/access";
 import { db } from "@/src/db/client";
 import {
   branchMaster,
@@ -132,6 +132,7 @@ export async function fetchEmployees(): Promise<Employee[]> {
       and(eq(userDesignationLink.userId, user.id), isNull(userDesignationLink.endDate)),
     )
     .leftJoin(designationMaster, eq(userDesignationLink.designationId, designationMaster.id))
+    .where(notSuperAdmin)
     .orderBy(asc(user.name));
 }
 
