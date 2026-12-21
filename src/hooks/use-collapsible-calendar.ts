@@ -48,7 +48,7 @@ export function useCollapsibleCalendar({
   // selected day's week if in the viewed month, else today's week, else the
   // first week of the month.
   const [weekAnchor, setWeekAnchor] = useState<string | null>(null);
-  const startDow = new Date(viewYear, viewMonth, 1).getDay();
+  const startDow = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7; // Monday-first
   const inView = (d: Date) => d.getFullYear() === viewYear && d.getMonth() === viewMonth;
   const anchorDate = weekAnchor ? parseISO(weekAnchor) : null;
   const selDate = parseISO(selected);
@@ -80,5 +80,5 @@ export function useCollapsibleCalendar({
 
   const clearWeekAnchor = () => setWeekAnchor(null);
 
-  return { expanded, setExpanded, isRowHidden, handleStep, clearWeekAnchor };
+  return { expanded, setExpanded, isDesktop, focusRow, isRowHidden, handleStep, clearWeekAnchor };
 }

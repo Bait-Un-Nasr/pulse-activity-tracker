@@ -2,7 +2,7 @@ import { and, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { db } from "@/src/db/client";
 import { holidayMaster, scheduleMaster, taskDayMeta, taskEntry } from "@/src/db/schema";
-import { fetchVisibleUsers } from "@/src/lib/access";
+import { fetchVisibleUsers, isAdminRole } from "@/src/lib/access";
 import { activeSchedule, baseHours, targetFor, toDateStr } from "@/src/lib/day-target";
 import type { SessionUser } from "@/src/lib/session";
 import type { UnderTargetRow } from "../dashboard/data";
@@ -16,7 +16,8 @@ export type BacklogData = {
 
 // Backlog = active employee whose logged time on a working day is below that
 // day's target (schedule hours, halved on a half day, plus extra hours).
-// Skipped days: Sundays, holidays, future dates. Skipped people: on leave that
+// Skipped days: Sundays, holidays, future dates. Skipped people: Admin and
+// SuperAdmin (they don't log time), on leave that
 // day, or not yet created. Compared in whole minutes — float hours drift.
 export async function fetchBacklogMonth(
   viewer: SessionUser,
@@ -28,7 +29,8 @@ export async function fetchBacklogMonth(
   const monthEnd = toDateStr(new Date(y, m, 0));
   const to = monthEnd < today ? monthEnd : today;
 
-  const users = (await fetchVisibleUsers(viewer)).filter((u) => u.isActive);
+  // Admin and SuperAdmin don't log time, so they are never behind.
+  const users = (await fetchVisibleUsers(viewer)).filter((u) => u.isActive && !isAdminRole(u.designation));
   const ids = users.map((u) => u.id);
 
   // Whole month is in the future → nothing can be behind yet.

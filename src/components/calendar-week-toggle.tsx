@@ -15,7 +15,8 @@ export function CalendarWeekToggle({
     <button
       type="button"
       onClick={onToggle}
-      className="lg:hidden mt-2.5 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-dashed border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+      aria-expanded={expanded}
+      className="lg:hidden mt-2.5 w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-dashed border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:py-3"
     >
       {expanded ? (
         <>

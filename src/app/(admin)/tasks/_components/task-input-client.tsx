@@ -239,7 +239,7 @@ export function TaskInputClient({
     const dim = new Date(viewYear, viewMonth + 1, 0).getDate();
     for (let d = 1; d <= dim; d++) {
       const s = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-      if (s > today || holidayMap.has(s)) continue;
+      if (s >= today || holidayMap.has(s)) continue; // today is still open, as in the calendar
       const dow = parseISO(s).getDay();
       if (dow === 0) continue; // Sunday only — Sat is a working day
       if (!serverMap.has(s)) n++;

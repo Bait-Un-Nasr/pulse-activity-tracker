@@ -5,8 +5,7 @@ import { Check } from "lucide-react";
 import { cn, hashIndex } from "@/src/lib/utils";
 import { Button } from "@/src/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/src/components/ui/tooltip";
-import { CalendarShell, DayCell, OutsideDay, Pill } from "@/src/components/calendar-shell";
-import { useCollapsibleCalendar } from "@/src/hooks/use-collapsible-calendar";
+import { CalendarShell, Pill } from "@/src/components/calendar-shell";
 import type { TasksPageData } from "../actions";
 import type { LeaveType } from "../leave";
 
@@ -41,7 +40,6 @@ export type DayStatus =
   | "complete"
   | "partial"
   | "missing"
-  | "half"
   | "leave"
   | "holiday"
   | "weekend"
@@ -54,7 +52,6 @@ export const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
-export const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export const TASK_COLORS = [
   "#9bc81f", "#5b8def", "#e0a35c", "#e0698f",
@@ -76,7 +73,6 @@ export const STATUS_META: Record<DayStatus, StatusMeta> = {
   complete: { cellBg: "bg-green-50 dark:bg-green-950/20", cellBorder: "border-green-200 dark:border-green-800", cellText: "text-green-700 dark:text-green-400", label: "Logged", badgeBg: "bg-green-50 dark:bg-green-950/30", badgeBorder: "border-green-200 dark:border-green-800", badgeText: "text-green-700 dark:text-green-400", dotColor: "bg-green-500" },
   partial: { cellBg: "bg-amber-50 dark:bg-amber-950/20", cellBorder: "border-amber-200 dark:border-amber-800", cellText: "text-amber-700 dark:text-amber-400", label: "Under target", badgeBg: "bg-amber-50 dark:bg-amber-950/30", badgeBorder: "border-amber-200 dark:border-amber-800", badgeText: "text-amber-700 dark:text-amber-400", dotColor: "bg-amber-500" },
   missing: { cellBg: "bg-red-50 dark:bg-red-950/20", cellBorder: "border-red-200 dark:border-red-800", cellText: "text-red-700 dark:text-red-400", label: "Not logged", badgeBg: "bg-red-50 dark:bg-red-950/30", badgeBorder: "border-red-200 dark:border-red-800", badgeText: "text-red-700 dark:text-red-400", dotColor: "bg-red-500" },
-  half: { cellBg: "bg-amber-50 dark:bg-amber-950/20", cellBorder: "border-amber-200 dark:border-amber-800", cellText: "text-amber-700 dark:text-amber-400", label: "Half day", badgeBg: "bg-amber-50 dark:bg-amber-950/30", badgeBorder: "border-amber-200 dark:border-amber-800", badgeText: "text-amber-700 dark:text-amber-400", dotColor: "bg-amber-500" },
   leave: { cellBg: "bg-sky-50 dark:bg-sky-950/20", cellBorder: "border-sky-200 dark:border-sky-800", cellText: "text-sky-700 dark:text-sky-400", label: "Leave", badgeBg: "bg-sky-50 dark:bg-sky-950/30", badgeBorder: "border-sky-200 dark:border-sky-800", badgeText: "text-sky-700 dark:text-sky-400", dotColor: "bg-sky-500" },
   holiday: { cellBg: "bg-indigo-50 dark:bg-indigo-950/20", cellBorder: "border-indigo-200 dark:border-indigo-800", cellText: "text-indigo-700 dark:text-indigo-400", label: "Holiday", badgeBg: "bg-indigo-50 dark:bg-indigo-950/30", badgeBorder: "border-indigo-200 dark:border-indigo-800", badgeText: "text-indigo-700 dark:text-indigo-400", dotColor: "bg-indigo-500" },
   weekend: { cellBg: "bg-muted", cellBorder: "border-border", cellText: "text-muted-foreground", label: "Sunday", badgeBg: "bg-muted", badgeBorder: "border-border", badgeText: "text-muted-foreground", dotColor: "bg-muted-foreground/40" },
@@ -212,7 +208,6 @@ export function getDayStatus(
   const total = dayData?.entries.reduce((s, e) => s + toMinutes(e.hours), 0) ?? 0;
   const target = toMinutes(dayTarget(dailyTarget, dayData));
   if (!dayData || total === 0) return dateStr === today ? "today-empty" : "missing";
-  if (dayData.halfDay) return "half";
   if (total >= target) return "complete";
   return "partial";
 }
@@ -229,31 +224,19 @@ export function CalendarCard({
   localDay: LocalDay; dailyTarget: number;
   onSelectDate: (d: string) => void; onStepMonth: (dir: number) => void; onGoToday: () => void;
 }) {
-  const startDow = new Date(viewYear, viewMonth, 1).getDay();
-  const dim = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const totalCells = Math.ceil((startDow + dim) / 7) * 7;
-
-  const cells: { inMonth: boolean; dn: number; i: number }[] = [];
-  for (let i = 0; i < totalCells; i++) {
-    const dn = i - startDow + 1;
-    cells.push({ inMonth: dn >= 1 && dn <= dim, dn, i });
-  }
-
-  const { expanded, setExpanded, isRowHidden, handleStep, clearWeekAnchor } =
-    useCollapsibleCalendar({ viewYear, viewMonth, selected, today, onStepMonth });
-
   return (
     <CalendarShell
-      className="lg:sticky lg:top-6"
-      title={`${MONTHS[viewMonth]} ${viewYear}`}
-      hint="Pick a day to log or review your tasks."
-      onStep={handleStep}
-      onToday={() => { clearWeekAnchor(); onGoToday(); }}
-      expanded={expanded}
-      onToggleExpanded={() => setExpanded(!expanded)}
+      sticky
+      year={viewYear}
+      month={viewMonth}
+      selected={selected}
+      today={today}
+      onSelect={onSelectDate}
+      onStepMonth={onStepMonth}
+      onToday={onGoToday}
+      hint="Pick a day to log or review its tasks."
       footer={
-        // Legend — hidden on mobile while collapsed to keep the page compact
-        <div className={cn("flex-wrap gap-2 border-t border-border px-4 py-3", expanded ? "flex" : "hidden lg:flex")}>
+        <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border px-5 py-3 text-xs text-muted-foreground">
           {[
             { color: "bg-green-500", label: "Logged" },
             { color: "bg-amber-500", label: "Under target" },
@@ -261,69 +244,72 @@ export function CalendarCard({
             { color: "bg-sky-500", label: "Leave" },
             { color: "bg-indigo-500", label: "Holiday" },
           ].map(({ color, label }) => (
-            <span key={label} className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
-              <span className={cn("size-2 shrink-0 rounded-full", color)} />
+            <span key={label} className="inline-flex items-center gap-1.5">
+              <span className={cn("size-2 shrink-0 rounded-full", color)} aria-hidden />
               {label}
             </span>
           ))}
-          <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="font-extrabold text-amber-600 dark:text-amber-400">½</span>
-            Half day
-          </span>
-          <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="font-extrabold text-foreground">+</span>
-            Extra hours
-          </span>
+          {[
+            { glyph: "½", label: "Half day" },
+            { glyph: "+", label: "Extra hours" },
+            { glyph: "L", label: "On leave" },
+          ].map(({ glyph, label }) => (
+            <span key={label} className="inline-flex items-center gap-1.5">
+              <span className="font-extrabold text-foreground" aria-hidden>{glyph}</span>
+              {label}
+            </span>
+          ))}
         </div>
       }
-    >
-      {cells.map(({ inMonth, dn, i }) => {
-        if (!inMonth) {
-          return <OutsideDay key={i} year={viewYear} month={viewMonth} dayNum={dn} hidden={isRowHidden(i)} />;
-        }
-        const dateStr = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(dn).padStart(2, "0")}`;
+      day={(dateStr) => {
         const dayData = dateStr === selected ? localDay : serverMap.get(dateStr);
         const status = getDayStatus(dateStr, holidayMap, dayData, today, dailyTarget);
         const meta = STATUS_META[status];
         const entryTotal = dayData?.entries.reduce((s, e) => s + e.hours, 0) ?? 0;
         const holidayName = holidayMap.get(dateStr);
         const pill = cn(meta.badgeBg, meta.badgeText);
+        const logged = status === "complete" || status === "partial";
 
-        return (
-          <DayCell
-            key={i}
-            day={dn}
-            isToday={dateStr === today}
-            isSelected={dateStr === selected}
-            hidden={isRowHidden(i)}
-            dimmed={status === "weekend" || status === "future"}
-            title={holidayName}
-            label={`${dn} ${MONTHS[viewMonth]}, ${holidayName ?? meta.label}`}
-            onClick={() => { clearWeekAnchor(); onSelectDate(dateStr); }}
-            marker={
-              <span className={cn("flex items-center gap-0.5 text-[11px] font-extrabold", meta.cellText)}>
-                {status === "complete" && <Check className="h-3 w-3 shrink-0" />}
-                {status === "missing" && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />}
-                {dayData?.halfDay && <span>½</span>}
-                {!!dayData?.extraHours && status !== "leave" && <span>+</span>}
-                {status === "leave" && <span>L</span>}
-              </span>
-            }
-          >
-            {status === "leave" && <Pill className={pill}>Leave</Pill>}
-            {status === "holiday" && <Pill className={pill}>{holidayName}</Pill>}
-            {(status === "complete" || status === "partial" || status === "half") && (
-              <Pill className={cn(pill, "tabular-nums")}>
-                {/* "7h 30m" doesn't fit a ~48px phone cell; h:mm does. ½ is already in the top row. */}
-                <span className="sm:hidden">{fmtClock(entryTotal)}</span>
-                <span className="hidden sm:inline">{fmtHrs(entryTotal)}{dayData?.halfDay ? " · ½" : ""}{dayData?.extraHours ? " · +" : ""}</span>
-              </Pill>
-            )}
-            {status === "missing" && <Pill className={cn(pill, "hidden sm:block")}>Not logged</Pill>}
-          </DayCell>
-        );
-      })}
-    </CalendarShell>
+        return {
+          label: [
+            holidayName ?? meta.label,
+            logged && fmtHrs(entryTotal),
+            dayData?.halfDay && "half day",
+            !!dayData?.extraHours && "extra hours",
+          ].filter(Boolean).join(", "),
+          title: holidayName,
+          dimmed: status === "weekend" || status === "future",
+          marker: (
+            <span className={cn("flex items-center gap-0.5 text-[11px] font-extrabold", meta.cellText)} aria-hidden>
+              {status === "complete" && <Check className="h-3 w-3 shrink-0" />}
+              {status === "missing" && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />}
+              {dayData?.halfDay && <span>½</span>}
+              {!!dayData?.extraHours && status !== "leave" && <span>+</span>}
+              {status === "leave" && <span>L</span>}
+            </span>
+          ),
+          content: (
+            <>
+              {status === "leave" && <Pill className={pill}>Leave</Pill>}
+              {status === "holiday" && <Pill className={pill}>{holidayName}</Pill>}
+              {logged && (
+                <Pill className={cn(pill, "tabular-nums")}>
+                  {/* "7h 30m" doesn't fit a ~48px phone cell; h:mm does. ½ and + live in the marker row. */}
+                  <span className="sm:hidden">{fmtClock(entryTotal)}</span>
+                  <span className="hidden sm:inline">{fmtHrs(entryTotal)}</span>
+                </Pill>
+              )}
+              {status === "missing" && (
+                <Pill className={pill}>
+                  <span className="sm:hidden">0h</span>
+                  <span className="hidden sm:inline">Not logged</span>
+                </Pill>
+              )}
+            </>
+          ),
+        };
+      }}
+    />
   );
 }
 
