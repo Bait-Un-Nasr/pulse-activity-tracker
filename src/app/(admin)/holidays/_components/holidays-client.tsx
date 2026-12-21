@@ -6,8 +6,6 @@ import { toast } from "sonner";
 import {
   AlertTriangle,
   Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Search,
   Trash2,
@@ -20,7 +18,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card";
@@ -30,14 +27,13 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/src/components/ui/popover";
-import { HeaderGlow, IconChip } from "@/src/components/page-ui";
-import { CalendarWeekToggle } from "@/src/components/calendar-week-toggle";
+import { HeaderGlow } from "@/src/components/page-ui";
+import { CalendarShell, DayCell, OutsideDay, Pill } from "@/src/components/calendar-shell";
 import { useCollapsibleCalendar } from "@/src/hooks/use-collapsible-calendar";
 import { createHoliday, deleteHoliday, type HolidayRow } from "../actions";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -273,104 +269,49 @@ function CalendarCard({
     });
 
   return (
-    <Card>
-      <CardHeader className="border-b border-border">
-        <CardTitle className="flex items-center gap-2.5 text-xl font-bold">
-          <IconChip size="sm"><CalendarIcon className="h-3.5 w-3.5 text-foreground" /></IconChip>
-          {MONTHS[month]} {year}
-        </CardTitle>
-        <CardDescription>Click a day to inspect its holiday.</CardDescription>
-        <CardAction>
-          <div className="flex items-center gap-1.5">
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => handleStep(-1)}
-              className="rounded-full"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => { clearWeekAnchor(); goToday(); }}
-              className="rounded-full px-3 text-xs font-medium"
-            >
-              Today
-            </Button>
-            <Button
-              variant="outline"
-              size="icon-sm"
-              onClick={() => handleStep(1)}
-              className="rounded-full"
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent>
-        <div className="grid grid-cols-7 gap-1.5 mb-2">
-          {DAYS.map((d) => (
-            <div key={d} className="py-1.5 text-center text-[11px] font-medium text-muted-foreground tracking-wide">
-              {d}
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-          {cells.map(({ inMonth, dayNum, idx }) => {
-            if (!inMonth) return <div key={idx} className={cn(isRowHidden(idx) && "hidden lg:block")} />;
-            const key = toDateKey(year, month, dayNum);
-            const events = byDate.get(key) ?? [];
-            const hasHoliday = events.length > 0;
-            const isSelected = key === selectedDate;
-            const isTd = isToday(dayNum);
-            return (
-              <Button
-                key={idx}
-                type="button"
-                variant="ghost"
-                title={events.map((e) => e.name).join(", ")}
-                onClick={() => { clearWeekAnchor(); setSelectedDate(key); }}
-                className={cn(
-                  "relative h-[45px] md:h-[72px] w-full rounded-xl border p-2 text-left flex-col justify-between transition-all overflow-hidden",
-                  isRowHidden(idx) ? "hidden lg:flex" : "flex",
-                  hasHoliday
-                    ? "bg-brand/10 border-brand/25 hover:bg-brand/15"
-                    : "bg-muted border-border hover:bg-accent/60",
-                  isTd && "ring-2 ring-foreground ring-offset-1 ring-offset-card",
-                  isSelected && "ring-2 ring-foreground/50",
-                  isSelected && hasHoliday && "border-brand/50",
-                  isSelected && !hasHoliday && "border-foreground/25",
-                )}
-              >
-                <span className={cn(
-                  "text-[13px] leading-none",
-                  hasHoliday ? "font-bold text-foreground" : "font-medium text-muted-foreground",
-                )}>
-                  {dayNum}
+    <CalendarShell
+      className="lg:sticky lg:top-6"
+      title={`${MONTHS[month]} ${year}`}
+      hint="Click a day to inspect its holiday."
+      onStep={handleStep}
+      onToday={() => { clearWeekAnchor(); goToday(); }}
+      expanded={expanded}
+      onToggleExpanded={() => setExpanded(!expanded)}
+    >
+      {cells.map(({ inMonth, dayNum, idx }) => {
+        if (!inMonth) {
+          return <OutsideDay key={idx} year={year} month={month} dayNum={dayNum} hidden={isRowHidden(idx)} />;
+        }
+        const key = toDateKey(year, month, dayNum);
+        const events = byDate.get(key) ?? [];
+        return (
+          <DayCell
+            key={idx}
+            day={dayNum}
+            isToday={isToday(dayNum)}
+            isSelected={key === selectedDate}
+            hidden={isRowHidden(idx)}
+            title={events.map((e) => e.name).join(", ")}
+            label={`${dayNum} ${MONTHS[month]}, ${events.length ? events.map((e) => e.name).join(", ") : "no holiday"}`}
+            onClick={() => { clearWeekAnchor(); setSelectedDate(key); }}
+          >
+            {events.length > 0 && (
+              <>
+                <span className="flex gap-0.5 sm:hidden" aria-hidden>
+                  {events.slice(0, 3).map((e) => <span key={e.id} className="size-1.5 rounded-full bg-brand" />)}
                 </span>
-                {hasHoliday && (
-                  <>
-                    <span className="text-[9.5px] font-semibold leading-tight truncate text-foreground/70 pr-4">
-                      {events.length === 1
-                        ? events[0].name
-                        : `${events[0].name} +${events.length - 1}`}
-                    </span>
-                    <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-brand" />
-                  </>
+                {events.slice(0, 2).map((e) => (
+                  <Pill key={e.id} className="hidden bg-brand/25 text-foreground sm:block">{e.name}</Pill>
+                ))}
+                {events.length > 2 && (
+                  <span className="hidden px-1 text-[10px] text-muted-foreground sm:block">+{events.length - 2} more</span>
                 )}
-              </Button>
-            );
-          })}
-        </div>
-
-        {/* Mobile week/month toggle */}
-        <CalendarWeekToggle expanded={expanded} onToggle={() => setExpanded(!expanded)} />
-      </CardContent>
-    </Card>
+              </>
+            )}
+          </DayCell>
+        );
+      })}
+    </CalendarShell>
   );
 }
 

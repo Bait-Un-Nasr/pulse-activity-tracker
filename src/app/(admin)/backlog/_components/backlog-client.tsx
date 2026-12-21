@@ -3,9 +3,6 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
   Search,
   X,
 } from "lucide-react";
@@ -16,17 +13,15 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/src/components/ui/card";
-import { HeaderGlow, IconChip } from "@/src/components/page-ui";
-import { CalendarWeekToggle } from "@/src/components/calendar-week-toggle";
+import { HeaderGlow } from "@/src/components/page-ui";
+import { CalendarShell, DayCell, OutsideDay, Pill } from "@/src/components/calendar-shell";
 import { useCollapsibleCalendar } from "@/src/hooks/use-collapsible-calendar";
 import { PersonRow, TargetBar } from "../../dashboard/_components/person-row";
 import type { BacklogData } from "../data";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
@@ -146,94 +141,44 @@ function CalendarCard({
     });
 
   return (
-    <Card>
-      <CardHeader className="border-b border-border">
-        <CardTitle className="flex items-center gap-2.5 text-xl font-bold">
-          <IconChip size="sm"><CalendarIcon className="h-3.5 w-3.5 text-foreground" /></IconChip>
-          {MONTHS[month]} {year}
-        </CardTitle>
-        <CardDescription>Click a day to see who is behind.</CardDescription>
-        <CardAction>
-          <div className="flex items-center gap-1.5">
-            <Button variant="outline" size="icon-sm" onClick={() => handleStep(-1)} className="rounded-full">
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => { clearWeekAnchor(); goToday(); }}
-              className="rounded-full px-3 text-xs font-medium"
-            >
-              Today
-            </Button>
-            <Button variant="outline" size="icon-sm" onClick={() => handleStep(1)} className="rounded-full">
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent>
-        <div className="grid grid-cols-7 gap-1.5 mb-2">
-          {DAYS.map((d) => (
-            <div key={d} className="py-1.5 text-center text-[11px] font-medium text-muted-foreground tracking-wide">
-              {d}
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
-          {Array.from({ length: totalCells }, (_, idx) => {
-            const dayNum = idx - startDow + 1;
-            if (dayNum < 1 || dayNum > daysInMonth) {
-              return <div key={idx} className={cn(isRowHidden(idx) && "hidden lg:block")} />;
-            }
-            const key = toDateKey(year, month, dayNum);
-            const count = data.days[key]?.length ?? 0;
-            const holiday = data.holidays[key];
-            const isSelected = key === selectedDate;
-            const muted = key > data.today || holiday || parseISO(key).getDay() === 0;
-            return (
-              <Button
-                key={idx}
-                type="button"
-                variant="ghost"
-                title={holiday}
-                onClick={() => { clearWeekAnchor(); setSelectedDate(key); }}
-                className={cn(
-                  "relative h-[45px] md:h-[72px] w-full rounded-xl border p-2 text-left flex-col justify-between transition-all overflow-hidden",
-                  isRowHidden(idx) ? "hidden lg:flex" : "flex",
-                  count > 0
-                    ? "bg-destructive/10 border-destructive/25 hover:bg-destructive/15"
-                    : "bg-muted border-border hover:bg-accent/60",
-                  key === data.today && "ring-2 ring-foreground ring-offset-1 ring-offset-card",
-                  isSelected && "ring-2 ring-foreground/50 border-foreground/25",
-                )}
-              >
-                <span className={cn(
-                  "text-[13px] leading-none",
-                  muted && !count ? "font-medium text-muted-foreground/60" : "font-bold text-foreground",
-                )}>
-                  {dayNum}
-                </span>
-                {count > 0 && (
-                  <span className="text-[9.5px] font-semibold leading-tight text-destructive">
-                    {count}<span className="hidden md:inline"> pending</span>
-                  </span>
-                )}
-                {holiday && (
-                  <span className="text-[9.5px] font-semibold leading-tight truncate text-foreground/70 hidden md:block">
-                    {holiday}
-                  </span>
-                )}
-              </Button>
-            );
-          })}
-        </div>
-
-        <CalendarWeekToggle expanded={expanded} onToggle={() => setExpanded(!expanded)} />
-      </CardContent>
-    </Card>
+    <CalendarShell
+      title={`${MONTHS[month]} ${year}`}
+      hint="Click a day to see who is behind."
+      onStep={handleStep}
+      onToday={() => { clearWeekAnchor(); goToday(); }}
+      expanded={expanded}
+      onToggleExpanded={() => setExpanded(!expanded)}
+    >
+      {Array.from({ length: totalCells }, (_, idx) => {
+        const dayNum = idx - startDow + 1;
+        if (dayNum < 1 || dayNum > daysInMonth) {
+          return <OutsideDay key={idx} year={year} month={month} dayNum={dayNum} hidden={isRowHidden(idx)} />;
+        }
+        const key = toDateKey(year, month, dayNum);
+        const count = data.days[key]?.length ?? 0;
+        const holiday = data.holidays[key];
+        return (
+          <DayCell
+            key={idx}
+            day={dayNum}
+            isToday={key === data.today}
+            isSelected={key === selectedDate}
+            hidden={isRowHidden(idx)}
+            dimmed={!count && (key > data.today || !!holiday || parseISO(key).getDay() === 0)}
+            title={holiday}
+            label={`${dayNum} ${MONTHS[month]}, ${count} pending${holiday ? `, ${holiday}` : ""}`}
+            onClick={() => { clearWeekAnchor(); setSelectedDate(key); }}
+          >
+            {count > 0 && (
+              <Pill className="bg-destructive/10 text-destructive tabular-nums">
+                {count}<span className="hidden sm:inline"> pending</span>
+              </Pill>
+            )}
+            {holiday && <Pill className="hidden bg-indigo-500/12 text-indigo-700 sm:block dark:text-indigo-300">{holiday}</Pill>}
+          </DayCell>
+        );
+      })}
+    </CalendarShell>
   );
 }
 

@@ -180,7 +180,7 @@ export function TaskMasterClient({
 
       <div className={cn("mt-6 grid grid-cols-1 gap-5 items-start", selectedTask && "lg:grid-cols-[1fr_440px]")}>
         {/* Left: task list */}
-        <Card className="gap-0">
+        <Card className="gap-0 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
           <CardHeader className="border-b border-border">
             <CardTitle className="flex items-center gap-2.5 text-xl font-bold">
               <IconChip size="sm"><ClipboardList className="h-3.5 w-3.5 text-foreground" /></IconChip>
