@@ -180,7 +180,7 @@ export function AdminHeader({ user }: { user: SessionUser | null }) {
               />
               <div
                 role="menu"
-                className="absolute right-0 top-11 z-50 w-56 rounded-3xl border border-border bg-popover shadow-[0_24px_48px_-24px_rgba(11,15,18,0.35)] overflow-hidden"
+                className="absolute right-0 top-11 z-50 w-56 rounded-3xl border border-border bg-popover text-popover-foreground shadow-[0_24px_48px_-24px_rgba(11,15,18,0.35)] overflow-hidden"
               >
                 <div className="px-4 py-3 border-b border-border">
                   <p className="text-sm font-semibold text-foreground truncate">
