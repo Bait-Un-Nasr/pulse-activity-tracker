@@ -75,7 +75,8 @@ export async function fetchDashboardData(viewer: SessionUser): Promise<Dashboard
   const holidayOn = (d: string) => holidays.find((h) => h.startDate <= d && h.endDate >= d);
   const yesterday = previousWorkingDay(today, (d) => !!holidayOn(d));
 
-  const team = teamUsers.filter((u) => u.isActive && u.id !== viewer.id);
+  // Admin and SuperAdmin don't log time, so they never count as "not logged".
+  const team = teamUsers.filter((u) => u.isActive && u.id !== viewer.id && !isAdminRole(u.designation));
   const ids = [...(isAdmin ? [] : [viewer.id]), ...team.map((u) => u.id)];
 
   const [entries, metas] =

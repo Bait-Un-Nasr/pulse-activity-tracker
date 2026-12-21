@@ -17,8 +17,7 @@ import {
   CardTitle,
 } from "@/src/components/ui/card";
 import { HeaderGlow } from "@/src/components/page-ui";
-import { CalendarShell, DayCell, OutsideDay, Pill } from "@/src/components/calendar-shell";
-import { useCollapsibleCalendar } from "@/src/hooks/use-collapsible-calendar";
+import { CalendarShell, Pill } from "@/src/components/calendar-shell";
 import { PersonRow, TargetBar } from "../../dashboard/_components/person-row";
 import type { BacklogData } from "../data";
 
@@ -31,8 +30,6 @@ const parseISO = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
-const toDateKey = (year: number, month: number, day: number) =>
-  `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
 // The page keys this component by month, so selection resets on navigation.
 export function BacklogClient({ data }: { data: BacklogData }) {
@@ -127,58 +124,50 @@ function CalendarCard({
   selectedDate: string;
   setSelectedDate: (d: string) => void;
 }) {
-  const startDow = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
-
-  const { expanded, setExpanded, isRowHidden, handleStep, clearWeekAnchor } =
-    useCollapsibleCalendar({
-      viewYear: year,
-      viewMonth: month,
-      selected: selectedDate,
-      today: data.today,
-      onStepMonth: stepMonth,
-    });
+  // Bars are relative to the month's worst day, so a spike stands out at a glance.
+  const peak = Math.max(1, ...Object.values(data.days).map((rows) => rows.length));
 
   return (
     <CalendarShell
-      title={`${MONTHS[month]} ${year}`}
+      year={year}
+      month={month}
+      selected={selectedDate}
+      today={data.today}
+      onSelect={setSelectedDate}
+      onStepMonth={stepMonth}
+      onToday={goToday}
       hint="Click a day to see who is behind."
-      onStep={handleStep}
-      onToday={() => { clearWeekAnchor(); goToday(); }}
-      expanded={expanded}
-      onToggleExpanded={() => setExpanded(!expanded)}
-    >
-      {Array.from({ length: totalCells }, (_, idx) => {
-        const dayNum = idx - startDow + 1;
-        if (dayNum < 1 || dayNum > daysInMonth) {
-          return <OutsideDay key={idx} year={year} month={month} dayNum={dayNum} hidden={isRowHidden(idx)} />;
-        }
-        const key = toDateKey(year, month, dayNum);
+      day={(key, date) => {
         const count = data.days[key]?.length ?? 0;
         const holiday = data.holidays[key];
-        return (
-          <DayCell
-            key={idx}
-            day={dayNum}
-            isToday={key === data.today}
-            isSelected={key === selectedDate}
-            hidden={isRowHidden(idx)}
-            dimmed={!count && (key > data.today || !!holiday || parseISO(key).getDay() === 0)}
-            title={holiday}
-            label={`${dayNum} ${MONTHS[month]}, ${count} pending${holiday ? `, ${holiday}` : ""}`}
-            onClick={() => { clearWeekAnchor(); setSelectedDate(key); }}
-          >
-            {count > 0 && (
-              <Pill className="bg-destructive/10 text-destructive tabular-nums">
-                {count}<span className="hidden sm:inline"> pending</span>
-              </Pill>
-            )}
-            {holiday && <Pill className="hidden bg-indigo-500/12 text-indigo-700 sm:block dark:text-indigo-300">{holiday}</Pill>}
-          </DayCell>
-        );
-      })}
-    </CalendarShell>
+        // Today is still in progress: its count is "not logged yet", not a backlog.
+        const live = key === data.today;
+        const people = `${count} ${count === 1 ? "person" : "people"}`;
+        return {
+          label: [count ? `${people} ${live ? "not logged yet" : "behind"}` : "nobody behind", holiday].filter(Boolean).join(", "),
+          title: holiday,
+          dimmed: !count && (key > data.today || !!holiday || date.getDay() === 0),
+          content: (count > 0 || holiday) && (
+            <>
+              {count > 0 && (
+                <>
+                  <Pill className={cn("tabular-nums", live ? "bg-muted text-muted-foreground" : "bg-destructive/10 text-destructive")}>
+                    {count}<span className="hidden sm:inline">{live ? " not yet" : " behind"}</span>
+                  </Pill>
+                  <span className="mx-1.5 hidden h-1 rounded-full bg-muted sm:block" aria-hidden>
+                    <span
+                      className={cn("block h-full rounded-full", live ? "bg-muted-foreground/50" : "bg-destructive")}
+                      style={{ width: `${Math.max(8, Math.round((count / peak) * 100))}%` }}
+                    />
+                  </span>
+                </>
+              )}
+              {holiday && <Pill className="hidden bg-indigo-500/12 text-indigo-700 sm:block dark:text-indigo-300">{holiday}</Pill>}
+            </>
+          ),
+        };
+      }}
+    />
   );
 }
 

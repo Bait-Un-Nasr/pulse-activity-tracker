@@ -28,16 +28,10 @@ import {
   PopoverTrigger,
 } from "@/src/components/ui/popover";
 import { HeaderGlow } from "@/src/components/page-ui";
-import { CalendarShell, DayCell, OutsideDay, Pill } from "@/src/components/calendar-shell";
-import { useCollapsibleCalendar } from "@/src/hooks/use-collapsible-calendar";
+import { CalendarShell, Pill } from "@/src/components/calendar-shell";
 import { createHoliday, deleteHoliday, type HolidayRow } from "../actions";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
-];
 
 const parseISO = (s: string) => {
   const [y, m, d] = s.split("-").map(Number);
@@ -52,11 +46,11 @@ const toDateStr = (d: Date) =>
 
 // ─── Client ───────────────────────────────────────────────────────────────────
 
-export function HolidaysClient({ initialHolidays }: { initialHolidays: HolidayRow[] }) {
+export function HolidaysClient({ initialHolidays, today: todayStr }: { initialHolidays: HolidayRow[]; today: string }) {
   const router = useRouter();
   const [, startTransition] = useTransition();
 
-  const today = new Date();
+  const today = parseISO(todayStr);
   const [holidays, setHolidays] = useState<HolidayRow[]>(initialHolidays);
   const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
   const [selectedDate, setSelectedDate] = useState(toDateStr(today));
@@ -143,9 +137,8 @@ export function HolidaysClient({ initialHolidays }: { initialHolidays: HolidayRo
   };
 
   const goToday = () => {
-    const t = new Date();
-    setCursor({ year: t.getFullYear(), month: t.getMonth() });
-    setSelectedDate(toDateStr(t));
+    setCursor({ year: today.getFullYear(), month: today.getMonth() });
+    setSelectedDate(todayStr);
   };
 
   return (
@@ -186,6 +179,7 @@ export function HolidaysClient({ initialHolidays }: { initialHolidays: HolidayRo
           stepMonth={stepMonth}
           goToday={goToday}
           byDate={byDate}
+          today={todayStr}
           selectedDate={selectedDate}
           setSelectedDate={setSelectedDate}
         />
@@ -234,6 +228,7 @@ function CalendarCard({
   stepMonth,
   goToday,
   byDate,
+  today,
   selectedDate,
   setSelectedDate,
 }: {
@@ -241,77 +236,45 @@ function CalendarCard({
   stepMonth: (dir: number) => void;
   goToday: () => void;
   byDate: Map<string, HolidayRow[]>;
+  today: string;
   selectedDate: string;
   setSelectedDate: (d: string) => void;
 }) {
-  const { year, month } = cursor;
-  const startDow = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
-
-  const cells: { inMonth: boolean; dayNum: number; idx: number }[] = [];
-  for (let i = 0; i < totalCells; i++) {
-    const dayNum = i - startDow + 1;
-    cells.push({ inMonth: dayNum >= 1 && dayNum <= daysInMonth, dayNum, idx: i });
-  }
-
-  const today = new Date();
-  const isToday = (d: number) =>
-    today.getFullYear() === year && today.getMonth() === month && today.getDate() === d;
-
-  const { expanded, setExpanded, isRowHidden, handleStep, clearWeekAnchor } =
-    useCollapsibleCalendar({
-      viewYear: year,
-      viewMonth: month,
-      selected: selectedDate,
-      today: toDateStr(today),
-      onStepMonth: stepMonth,
-    });
-
   return (
     <CalendarShell
-      className="lg:sticky lg:top-6"
-      title={`${MONTHS[month]} ${year}`}
+      sticky
+      year={cursor.year}
+      month={cursor.month}
+      selected={selectedDate}
+      today={today}
+      onSelect={setSelectedDate}
+      onStepMonth={stepMonth}
+      onToday={goToday}
       hint="Click a day to inspect its holiday."
-      onStep={handleStep}
-      onToday={() => { clearWeekAnchor(); goToday(); }}
-      expanded={expanded}
-      onToggleExpanded={() => setExpanded(!expanded)}
-    >
-      {cells.map(({ inMonth, dayNum, idx }) => {
-        if (!inMonth) {
-          return <OutsideDay key={idx} year={year} month={month} dayNum={dayNum} hidden={isRowHidden(idx)} />;
-        }
-        const key = toDateKey(year, month, dayNum);
+      day={(key, date) => {
         const events = byDate.get(key) ?? [];
-        return (
-          <DayCell
-            key={idx}
-            day={dayNum}
-            isToday={isToday(dayNum)}
-            isSelected={key === selectedDate}
-            hidden={isRowHidden(idx)}
-            title={events.map((e) => e.name).join(", ")}
-            label={`${dayNum} ${MONTHS[month]}, ${events.length ? events.map((e) => e.name).join(", ") : "no holiday"}`}
-            onClick={() => { clearWeekAnchor(); setSelectedDate(key); }}
-          >
-            {events.length > 0 && (
-              <>
-                <span className="flex gap-0.5 sm:hidden" aria-hidden>
-                  {events.slice(0, 3).map((e) => <span key={e.id} className="size-1.5 rounded-full bg-brand" />)}
-                </span>
-                {events.slice(0, 2).map((e) => (
-                  <Pill key={e.id} className="hidden bg-brand/25 text-foreground sm:block">{e.name}</Pill>
-                ))}
-                {events.length > 2 && (
-                  <span className="hidden px-1 text-[10px] text-muted-foreground sm:block">+{events.length - 2} more</span>
-                )}
-              </>
-            )}
-          </DayCell>
-        );
-      })}
-    </CalendarShell>
+        const names = events.map((e) => e.name).join(", ");
+        const sunday = date.getDay() === 0;
+        return {
+          label: names || (sunday ? "Sunday" : "no holiday"),
+          title: names || undefined,
+          dimmed: sunday && !events.length,
+          content: events.length > 0 && (
+            <>
+              <span className="flex gap-0.5 sm:hidden" aria-hidden>
+                {events.slice(0, 3).map((e) => <span key={e.id} className="size-1.5 rounded-full bg-indigo-500" />)}
+              </span>
+              {events.slice(0, 2).map((e) => (
+                <Pill key={e.id} className="hidden bg-indigo-500/12 text-indigo-700 sm:block dark:text-indigo-300">{e.name}</Pill>
+              ))}
+              {events.length > 2 && (
+                <span className="hidden px-1 text-[11px] text-muted-foreground sm:block">+{events.length - 2} more</span>
+              )}
+            </>
+          ),
+        };
+      }}
+    />
   );
 }
 
