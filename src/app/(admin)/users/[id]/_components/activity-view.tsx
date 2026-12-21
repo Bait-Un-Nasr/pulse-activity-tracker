@@ -28,6 +28,7 @@ import {
   type LocalDay,
 } from "../../../tasks/_components/timesheet-shared";
 import { BackButton } from "./back-button";
+import { MonthlyOverview, ViewPanel, ViewTabs, type TimesheetView } from "../../../tasks/_components/monthly-overview";
 import { grantBackdate, revokeBackdate } from "../activity/actions";
 
 const EMPTY_DAY: LocalDay = { halfDay: false, onLeave: false, leaveType: null, extraHours: 0, entries: [] };
@@ -59,6 +60,7 @@ export function ActivityView({
   const [viewYear, setViewYear] = useState(todayDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(todayDate.getMonth());
   const [selected, setSelected] = useState(today);
+  const [view, setView] = useState<TimesheetView>("timesheet");
 
   const serverMap = useMemo(() => buildServerMap(data), [data]);
   const holidayMap = useMemo(() => buildHolidayMap(data.holidays), [data.holidays]);
@@ -188,7 +190,11 @@ export function ActivityView({
         {backdateButton("hidden sm:inline-flex ml-auto")}
       </div>
 
-      {/* Timesheet */}
+      <ViewTabs value={view} onChange={setView} />
+
+      {/* Timesheet or the monthly overview */}
+      <ViewPanel value={view}>
+      {view === "timesheet" ? (
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px] gap-5 items-start">
         <CalendarCard
           viewYear={viewYear}
@@ -268,6 +274,19 @@ export function ActivityView({
           )}
         </aside>
       </div>
+      ) : (
+        <MonthlyOverview
+          year={viewYear}
+          month={viewMonth}
+          today={today}
+          days={serverMap}
+          holidayMap={holidayMap}
+          dailyTarget={dailyTarget}
+          onStepMonth={stepMonth}
+          onToday={goToday}
+        />
+      )}
+      </ViewPanel>
 
       {/* Confirm dialog */}
       {confirmMode && (

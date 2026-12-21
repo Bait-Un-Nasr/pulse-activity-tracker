@@ -31,6 +31,7 @@ import {
   TooltipTrigger,
 } from "@/src/components/ui/tooltip";
 import { HeaderGlow } from "@/src/components/page-ui";
+import { MonthlyOverview, ViewPanel, ViewTabs, type TimesheetView } from "./monthly-overview";
 import { applyEarnedLeave, revokeLeaveDate, saveDay, type CategoryForPicker, type TaskForPicker, type TasksPageData } from "../actions";
 import type { LeaveType } from "../leave";
 import {
@@ -87,6 +88,7 @@ export function TaskInputClient({
   const [viewYear, setViewYear] = useState(startDateObj.getFullYear());
   const [viewMonth, setViewMonth] = useState(startDateObj.getMonth());
   const [selected, setSelected] = useState(startDate);
+  const [view, setView] = useState<TimesheetView>("timesheet");
 
   const [serverMap, setServerMap] = useState<Map<string, LocalDay>>(() => buildServerMap(initialData));
   const [localDay, setLocalDay] = useState<LocalDay>(
@@ -597,7 +599,11 @@ export function TaskInputClient({
         </div>
       </div>
 
-      {/* ── Two-column grid ── */}
+      <ViewTabs value={view} onChange={setView} />
+
+      <ViewPanel value={view}>
+      {/* ── Two-column grid (timesheet) or the monthly overview ── */}
+      {view === "timesheet" ? (
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_440px] gap-5 items-start">
 
         {/* ── Calendar ── */}
@@ -887,6 +893,19 @@ export function TaskInputClient({
           )}
         </aside>
       </div>
+      ) : (
+        <MonthlyOverview
+          year={viewYear}
+          month={viewMonth}
+          today={today}
+          days={new Map(serverMap).set(selected, localDay)}
+          holidayMap={holidayMap}
+          dailyTarget={dailyTarget}
+          onStepMonth={stepMonth}
+          onToday={goToday}
+        />
+      )}
+      </ViewPanel>
 
       {halfDayBlocked && (
         <HalfDayBlockedModal
