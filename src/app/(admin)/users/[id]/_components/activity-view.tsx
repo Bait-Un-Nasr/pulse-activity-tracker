@@ -28,7 +28,7 @@ import {
   type LocalDay,
 } from "../../../tasks/_components/timesheet-shared";
 import { BackButton } from "./back-button";
-import { MonthlyOverview, ViewPanel, ViewTabs, type TimesheetView } from "../../../tasks/_components/monthly-overview";
+import { MonthlyOverview, ViewPanel, ViewTabs, useTimesheetView } from "../../../tasks/_components/monthly-overview";
 import { grantBackdate, revokeBackdate } from "../activity/actions";
 
 const EMPTY_DAY: LocalDay = { halfDay: false, onLeave: false, leaveType: null, extraHours: 0, entries: [] };
@@ -60,7 +60,7 @@ export function ActivityView({
   const [viewYear, setViewYear] = useState(todayDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(todayDate.getMonth());
   const [selected, setSelected] = useState(today);
-  const [view, setView] = useState<TimesheetView>("timesheet");
+  const [view, setView] = useTimesheetView();
 
   const serverMap = useMemo(() => buildServerMap(data), [data]);
   const holidayMap = useMemo(() => buildHolidayMap(data.holidays), [data.holidays]);
@@ -282,8 +282,13 @@ export function ActivityView({
           days={serverMap}
           holidayMap={holidayMap}
           dailyTarget={dailyTarget}
+          missedHint="Open a day to grant backdate access."
           onStepMonth={stepMonth}
           onToday={goToday}
+          onOpenDay={(date) => {
+            setSelected(date);
+            setView("timesheet");
+          }}
         />
       )}
       </ViewPanel>

@@ -8,6 +8,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/src/
 import { CalendarShell, Pill } from "@/src/components/calendar-shell";
 import type { TasksPageData } from "../actions";
 import type { LeaveType } from "../leave";
+import { dayTarget, getDayStatus, type DayStatus } from "./monthly-summary";
+
+// Day rules live in monthly-summary.ts so the overview and the calendar share them.
+export { dayTarget, getDayStatus, type DayStatus };
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -35,16 +39,6 @@ export const LEAVE_TYPE_LABEL: Record<LeaveType, string> = {
   unpaid: "Unpaid leave",
   co: "Compensatory off",
 };
-
-export type DayStatus =
-  | "complete"
-  | "partial"
-  | "missing"
-  | "leave"
-  | "holiday"
-  | "weekend"
-  | "future"
-  | "today-empty";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -104,8 +98,6 @@ export const toHours = (minutes: number) => minutes / 60;
 export const MAX_EXTRA_MINUTES = 8 * 60;
 
 // A day's target: the schedule (halved on a half day) plus any extra hours.
-export const dayTarget = (dailyTarget: number, day?: Pick<LocalDay, "halfDay" | "extraHours">) =>
-  (day?.halfDay ? dailyTarget / 2 : dailyTarget) + (day?.extraHours ?? 0);
 
 // Highest value that is both within the cap and a whole 5-minute step. A cap
 // that isn't a multiple of the step rounds down, never up past the target.
@@ -190,27 +182,6 @@ export function buildServerMap(data: TasksPageData): Map<string, LocalDay> {
   return map;
 }
 
-export function getDayStatus(
-  dateStr: string,
-  holidayMap: Map<string, string>,
-  dayData: LocalDay | undefined,
-  today: string,
-  dailyTarget: number,
-): DayStatus {
-  if (holidayMap.has(dateStr)) return "holiday";
-  const dow = parseISO(dateStr).getDay();
-  if (dow === 0) return "weekend"; // Sunday only — Mon–Sat are working days
-  // Leave (incl. earned leave planned ahead) shows before the future check so
-  // upcoming leave days render as leave, not blank "future" cells.
-  if (dayData?.onLeave) return "leave";
-  if (dateStr > today) return "future";
-  // Compared in whole minutes — float-hour sums drift (7.4999 vs 7.5).
-  const total = dayData?.entries.reduce((s, e) => s + toMinutes(e.hours), 0) ?? 0;
-  const target = toMinutes(dayTarget(dailyTarget, dayData));
-  if (!dayData || total === 0) return dateStr === today ? "today-empty" : "missing";
-  if (total >= target) return "complete";
-  return "partial";
-}
 
 // ─── Calendar card ────────────────────────────────────────────────────────────
 
